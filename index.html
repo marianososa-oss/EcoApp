@@ -1,0 +1,1719 @@
+m
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EcoApp · Generador de posts EcoControl</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Archivo:wght@600;700;800&display=swap"
+    rel="stylesheet" />
+  <style>
+    /* =====================================================================
+   BRAND CONFIG — EcoControl. Colors sampled from the official logo.
+   Pending the manual de marca: confirm exact corporate hex + brand
+   typography (the post font below is a stand-in). Edit here only.
+   ===================================================================== */
+    :root {
+      /* --- Brand (EcoControl, sampled from official logo) --- */
+      --brand: #005BAA;
+      /* azul "control" */
+      --brand-strong: #00497f;
+      /* hover */
+      --brand-ink: #003e6b;
+      /* texto sobre tintes claros */
+      --brand-green: #588528;
+      /* verde "eco" / hoja */
+      --brand-green-strong: #46691f;
+
+      /* --- App neutrals (cool, not cream) --- */
+      --bg: oklch(0.97 0.006 220);
+      --studio: oklch(0.99 0 0);
+      --surface: oklch(1 0 0);
+      --ink: oklch(0.24 0.012 250);
+      --muted: oklch(0.52 0.014 250);
+      --line: oklch(0.91 0.006 250);
+      --line-2: oklch(0.86 0.008 250);
+
+      --radius: 14px;
+      --radius-sm: 9px;
+      --shadow: 0 1px 2px oklch(0.2 0.02 250 / .06), 0 8px 24px -12px oklch(0.2 0.02 250 / .18);
+      --ease: cubic-bezier(.22, 1, .36, 1);
+
+      /* Post overlay tokens (the look stamped onto the photo). The real
+     EcoControl layout/typography from the brand manual replaces this. */
+      --post-font: "Archivo", system-ui, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    html,
+    body {
+      margin: 0
+    }
+
+    body {
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ---------- App shell ---------- */
+    .app {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column
+    }
+
+    header.topbar {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 13px 24px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      box-shadow: 0 1px 0 color-mix(in srgb, var(--brand) 8%, transparent);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .brand-logo {
+      height: 34px;
+      width: auto;
+      display: block
+    }
+
+    .hdiv {
+      width: 1px;
+      height: 30px;
+      background: var(--line-2);
+      flex: none
+    }
+
+    .brand-block {
+      line-height: 1.15
+    }
+
+    .brand-name {
+      font-weight: 700;
+      letter-spacing: -.02em;
+      font-size: 18px;
+      color: var(--brand-ink)
+    }
+
+    .brand-sub {
+      color: var(--muted);
+      font-size: 12px
+    }
+
+    .topbar .spacer {
+      flex: 1
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      color: var(--brand-ink);
+      background: color-mix(in srgb, var(--brand) 9%, transparent);
+      border: 1px solid color-mix(in srgb, var(--brand) 22%, transparent);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .pill .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--brand-green);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-green) 22%, transparent)
+    }
+
+    /* ---------- Layout ---------- */
+    .work {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 0;
+      align-items: stretch;
+      min-height: 0;
+    }
+
+    @media (max-width: 920px) {
+      .work {
+        grid-template-columns: 1fr
+      }
+    }
+
+    aside.panel {
+      background: var(--surface);
+      border-right: 1px solid var(--line);
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    @media (max-width:920px) {
+      aside.panel {
+        border-right: none;
+        border-bottom: 1px solid var(--line)
+      }
+    }
+
+    .group {
+      display: flex;
+      flex-direction: column;
+      gap: 11px
+    }
+
+    .group>h3 {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .02em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    label.field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink)
+    }
+
+    input[type=text],
+    textarea,
+    select {
+      font: inherit;
+      font-size: 14px;
+      padding: 9px 11px;
+      border: 1px solid var(--line-2);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--ink);
+      transition: border-color .15s, box-shadow .15s;
+      width: 100%;
+      resize: vertical;
+    }
+
+    select {
+      cursor: pointer
+    }
+
+    input[type=text]:focus,
+    textarea:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 18%, transparent);
+    }
+
+    input[type=range] {
+      width: 100%;
+      accent-color: var(--brand)
+    }
+
+    label.check {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      color: var(--ink)
+    }
+
+    label.check input {
+      width: auto;
+      accent-color: var(--brand)
+    }
+
+    .row {
+      display: flex;
+      gap: 10px
+    }
+
+    .row>* {
+      flex: 1
+    }
+
+    /* Dropzone */
+    .dropzone {
+      border: 1.5px dashed var(--line-2);
+      border-radius: var(--radius);
+      padding: 18px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color .15s, background .15s;
+      background: var(--bg);
+    }
+
+    .dropzone:hover,
+    .dropzone.drag {
+      border-color: var(--brand);
+      background: color-mix(in srgb, var(--brand) 6%, transparent)
+    }
+
+    .dropzone strong {
+      display: block;
+      font-size: 13.5px
+    }
+
+    .dropzone span {
+      font-size: 12px;
+      color: var(--muted)
+    }
+
+    .dropzone svg {
+      width: 26px;
+      height: 26px;
+      color: var(--brand);
+      margin-bottom: 6px
+    }
+
+    /* Buttons */
+    button {
+      font: inherit;
+      cursor: pointer;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      transition: all .15s var(--ease)
+    }
+
+    .btn-primary {
+      background: var(--brand);
+      color: #fff;
+      font-weight: 600;
+      font-size: 14px;
+      padding: 11px 14px;
+      width: 100%;
+      box-shadow: var(--shadow);
+    }
+
+    .btn-primary:hover {
+      background: var(--brand-strong)
+    }
+
+    .btn-primary:active {
+      transform: translateY(1px)
+    }
+
+    .btn-ghost {
+      background: var(--surface);
+      border-color: var(--line-2);
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 13px;
+      padding: 8px 12px;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--brand);
+      color: var(--brand-ink)
+    }
+
+    /* Accent swatches */
+    .swatches {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap
+    }
+
+    .swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      box-shadow: inset 0 0 0 1px oklch(0 0 0 /.08)
+    }
+
+    .swatch[aria-pressed=true] {
+      border-color: var(--ink);
+      transform: scale(1.06)
+    }
+
+    /* Segmented control */
+    .seg {
+      display: flex;
+      background: var(--bg);
+      border: 1px solid var(--line-2);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px
+    }
+
+    .seg button {
+      flex: 1;
+      background: transparent;
+      border: none;
+      padding: 7px 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      border-radius: 7px
+    }
+
+    .seg button.active {
+      background: var(--surface);
+      color: var(--brand-ink);
+      box-shadow: var(--shadow)
+    }
+
+    /* ---------- Studio ---------- */
+    main.studio {
+      padding: 30px 32px;
+      overflow: auto;
+      background:
+        radial-gradient(130% 80% at 82% -12%, rgba(0, 91, 170, .50), transparent 55%),
+        radial-gradient(110% 70% at 6% 4%, rgba(88, 133, 40, .16), transparent 50%),
+        linear-gradient(180deg, #0b2138, #071527);
+    }
+
+    .studio-head {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 22px;
+      flex-wrap: wrap
+    }
+
+    .studio-head h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -.01em;
+      color: #eaf2fb
+    }
+
+    .studio-head .hint {
+      color: rgba(255, 255, 255, .55);
+      font-size: 13px
+    }
+
+    .frames {
+      display: flex;
+      gap: 26px;
+      flex-wrap: wrap;
+      align-items: flex-start
+    }
+
+    .frame {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      animation: rise .5s var(--ease) both
+    }
+
+    .frame .meta {
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .frame .meta .pdot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex: none
+    }
+
+    .frame .meta .pdot.ig {
+      background: linear-gradient(45deg, #f9ce34, #ee2a7b, #6228d7)
+    }
+
+    .frame .meta .pdot.li {
+      background: #0a66c2
+    }
+
+    .frame .meta .name {
+      font-weight: 600;
+      font-size: 13.5px;
+      color: rgba(255, 255, 255, .88)
+    }
+
+    .frame .meta .dim {
+      color: rgba(255, 255, 255, .6);
+      font-size: 11.5px;
+      background: rgba(255, 255, 255, .08);
+      border: 1px solid rgba(255, 255, 255, .12);
+      padding: 2px 7px;
+      border-radius: 6px
+    }
+
+    .frame .canvas-wrap {
+      border-radius: 16px;
+      overflow: hidden;
+      background: #0b1220;
+      box-shadow: 0 1px 2px oklch(0.2 0.05 250 /.10), 0 18px 40px -18px oklch(0.25 0.08 250 /.45);
+      line-height: 0;
+      position: relative;
+      outline: 1px solid oklch(1 0 0 / .5);
+      outline-offset: -1px;
+    }
+
+    .frame canvas {
+      display: block;
+      height: auto;
+      /* height follows the real aspect ratio → no squish/cut */
+      cursor: grab;
+      touch-action: none;
+    }
+
+    /* Instagram formats share one width (like phone screens side by side),
+       so Story reads as a natural tall phone instead of a cut sliver. */
+    .frame[data-k=ig] canvas {
+      width: clamp(215px, 23vw, 285px);
+    }
+
+    .frame[data-k=li] canvas {
+      width: clamp(330px, 42vw, 520px);
+    }
+
+    .frame canvas:active {
+      cursor: grabbing
+    }
+
+    .frame .dl {
+      align-self: stretch;
+      text-align: center
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(10px)
+      }
+
+      to {
+        opacity: 1;
+        transform: none
+      }
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+      * {
+        animation: none !important;
+        transition: none !important
+      }
+    }
+
+    /* Captions */
+    .captions {
+      margin-top: 34px;
+      border-top: 1px solid rgba(255, 255, 255, .12);
+      padding-top: 22px
+    }
+
+    .captions h2 {
+      margin: 0 0 4px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #eaf2fb
+    }
+
+    .captions .hint {
+      color: rgba(255, 255, 255, .55);
+      font-size: 13px;
+      margin-bottom: 16px
+    }
+
+    .cap-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px
+    }
+
+    .cap-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px
+    }
+
+    .cap-card .cap-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between
+    }
+
+    .cap-card .cap-name {
+      font-weight: 600;
+      font-size: 13.5px
+    }
+
+    .cap-card textarea {
+      min-height: 120px
+    }
+
+    .cap-card .cap-bot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted)
+    }
+
+    .cap-card .count.over {
+      color: oklch(0.55 0.18 25);
+      font-weight: 600
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--ink);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all .3s var(--ease);
+      z-index: 60;
+      box-shadow: var(--shadow);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0)
+    }
+
+    .note {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45
+    }
+
+    details.adv {
+      margin-top: 2px
+    }
+
+    details.adv summary {
+      cursor: pointer;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+      padding: 4px 0;
+      user-select: none
+    }
+
+    details.adv[open] summary {
+      color: var(--brand-ink)
+    }
+
+    details.adv>*:not(summary) {
+      margin-top: 8px
+    }
+
+    /* ---------- Publication preview button + modal ---------- */
+    .btn-preview {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(255, 255, 255, .10);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, .22);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .btn-preview:hover {
+      background: rgba(255, 255, 255, .18);
+      border-color: rgba(255, 255, 255, .4)
+    }
+
+    .modal[hidden] {
+      display: none
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: grid;
+      place-items: center;
+      padding: 22px;
+    }
+
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(4, 12, 24, .68);
+      backdrop-filter: blur(3px);
+    }
+
+    .modal-panel {
+      position: relative;
+      background: var(--bg);
+      border-radius: 18px;
+      box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .6);
+      width: min(1060px, 96vw);
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: rise .35s var(--ease) both;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px 20px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface);
+    }
+
+    .modal-head h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--brand-ink)
+    }
+
+    .modal-x {
+      background: transparent;
+      border: none;
+      font-size: 15px;
+      color: var(--muted);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+    }
+
+    .modal-x:hover {
+      background: var(--bg);
+      color: var(--ink)
+    }
+
+    .mocks {
+      display: flex;
+      gap: 22px;
+      padding: 26px;
+      overflow: auto;
+      align-items: flex-start;
+      justify-content: center;
+      flex-wrap: wrap;
+      background: linear-gradient(180deg, #eef1f5, #e6eaf0);
+    }
+
+    .modal-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 13px 20px;
+      border-top: 1px solid var(--line);
+      background: var(--surface);
+    }
+
+    /* shared mock pieces */
+    .mock {
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: 0 10px 28px -12px rgba(0, 0, 0, .35);
+      overflow: hidden;
+      color: #111;
+    }
+
+    .ava {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #fff;
+      border: 1px solid #e4e4e4;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      flex: none;
+      padding: 3px;
+    }
+
+    .ava img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain
+    }
+
+    /* IG feed */
+    .mock-ig {
+      width: 332px
+    }
+
+    .ig-top {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 12px
+    }
+
+    .ig-top .u {
+      font-weight: 600;
+      font-size: 13px
+    }
+
+    .ig-top .more {
+      margin-left: auto;
+      font-weight: 700;
+      color: #222
+    }
+
+    .ig-img,
+    .li-img {
+      width: 100%;
+      display: block
+    }
+
+    .ig-acts {
+      display: flex;
+      gap: 14px;
+      padding: 10px 12px 4px;
+      color: #111
+    }
+
+    .ig-acts .bm {
+      margin-left: auto
+    }
+
+    .ig-likes {
+      padding: 2px 12px;
+      font-weight: 600;
+      font-size: 13px
+    }
+
+    .ig-cap2 {
+      padding: 3px 12px 14px;
+      line-height: 1.4;
+      font-size: 13px
+    }
+
+    .ig-cap2 b {
+      font-weight: 600
+    }
+
+    /* IG story */
+    .mock-story {
+      width: 252px;
+      position: relative;
+      border-radius: 18px;
+      background: #000;
+      align-self: stretch;
+    }
+
+    .story-img {
+      width: 100%;
+      display: block;
+      border-radius: 18px
+    }
+
+    .story-ui {
+      position: absolute;
+      inset: 0;
+      padding: 12px
+    }
+
+    .story-bar {
+      height: 3px;
+      background: rgba(255, 255, 255, .4);
+      border-radius: 2px;
+      overflow: hidden
+    }
+
+    .story-bar i {
+      display: block;
+      height: 100%;
+      width: 42%;
+      background: #fff
+    }
+
+    .story-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 11px;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, .5)
+    }
+
+    .story-top .ava {
+      width: 28px;
+      height: 28px;
+      border: 1.5px solid #fff
+    }
+
+    .story-top .t {
+      opacity: .85;
+      font-weight: 400
+    }
+
+    /* LinkedIn */
+    .mock-li {
+      width: 342px
+    }
+
+    .li-top {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 12px
+    }
+
+    .li-top .ava {
+      border-radius: 8px
+    }
+
+    .li-top .n {
+      font-weight: 600;
+      font-size: 13.5px
+    }
+
+    .li-top .s {
+      font-size: 11.5px;
+      color: #666
+    }
+
+    .li-cap {
+      padding: 0 12px 10px;
+      line-height: 1.45;
+      font-size: 13px;
+      white-space: pre-wrap
+    }
+
+    .li-acts {
+      display: flex;
+      justify-content: space-around;
+      padding: 9px 6px;
+      color: #555;
+      font-size: 12px;
+      font-weight: 600;
+      border-top: 1px solid #eee
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <header class="topbar">
+      <img class="brand-logo" id="headerLogo" alt="EcoControl" />
+      <span class="hdiv"></span>
+      <div class="brand-block">
+        <div class="brand-name">EcoApp</div>
+        <div class="brand-sub">Generador de posts</div>
+      </div>
+      <div class="spacer"></div>
+      <div class="pill"><span class="dot"></span>Trabajá con nosotros</div>
+    </header>
+
+    <div class="work">
+      <!-- ============ CONTROLS ============ -->
+      <aside class="panel">
+        <div class="group">
+          <h3>Empezá acá · Vacante</h3>
+          <label class="field">Elegí una búsqueda (de la web)
+            <select id="vacancy"></select>
+          </label>
+          <p class="note">Toma los datos reales de ecocontrol.com.ar/trabaja-con-nosotros y completa título, lugar y el
+            resumen para la IA. Menos es más: la imagen muestra solo lo esencial.</p>
+        </div>
+
+        <div class="group">
+          <h3>1 · Foto del proyecto</h3>
+          <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Subir foto">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path d="M12 16V4m0 0L8 8m4-4l4 4M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
+            </svg>
+            <strong>Arrastrá una foto o hacé clic</strong>
+            <span>JPG o PNG · idealmente horizontal y vertical</span>
+            <input type="file" id="fileInput" accept="image/*" hidden />
+          </div>
+          <label class="field">Encuadre (zoom)
+            <input type="range" id="zoom" min="100" max="220" value="100" />
+          </label>
+          <label class="field">Posición vertical
+            <input type="range" id="posY" min="0" max="100" value="50" />
+          </label>
+          <label class="field">Ajuste en cada formato
+            <div class="seg" id="fitToggle">
+              <button type="button" data-fit="cover" class="active">Rellenar</button>
+              <button type="button" data-fit="contain">Imagen completa</button>
+            </div>
+          </label>
+          <p class="note">«Imagen completa» muestra toda la foto sin recortarla (ideal para Historia), con un fondo
+            difuminado de la misma imagen.</p>
+          <label class="check"><input type="checkbox" id="grade" checked /> Realce profesional de la foto</label>
+          <p class="note">Grado de color frío y viñeta sutiles para que cualquier foto se vea más prolija y consistente.</p>
+        </div>
+
+        <div class="group">
+          <h3>2 · Texto</h3>
+          <label class="field">Etiqueta / categoría
+            <input type="text" id="tag" placeholder="TRABAJÁ CON NOSOTROS" maxlength="24" />
+          </label>
+          <label class="field">Título
+            <input type="text" id="headline" placeholder="Analista de Ingeniería" maxlength="80" />
+          </label>
+          <label class="field">Bajada (opcional)
+            <input type="text" id="subtitle" placeholder="Presencial · Olavarría" maxlength="90" />
+          </label>
+        </div>
+
+        <div class="group">
+          <h3>3 · Color de acento</h3>
+          <div class="swatches" id="swatches"></div>
+          <p class="note">Azul y verde tomados del logo oficial de EcoControl. Por defecto se usa el azul de marca.</p>
+        </div>
+
+        <div class="group">
+          <h3>4 · Logo sobre la foto</h3>
+          <label class="check"><input type="checkbox" id="showLogo" checked /> Mostrar logo en el post</label>
+          <button class="btn-ghost" id="logoBtn" type="button">Cambiar logo</button>
+          <input type="file" id="logoInput" accept="image/png,image/svg+xml" hidden />
+          <p class="note">En Instagram normalmente no hace falta: tu perfil ya muestra el logo y el usuario. Activalo
+            para LinkedIn o imágenes que se recomparten.</p>
+        </div>
+
+        <div class="group">
+          <h3>5 · Textos con IA</h3>
+          <label class="field">Contenido fuente (la IA lo resume)
+            <textarea id="sourceText" rows="4"
+              placeholder="Se completa solo al elegir una vacante. También podés pegar acá un texto largo para que la IA lo condense."></textarea>
+          </label>
+          <label class="check"><input type="checkbox" id="aiSeeImage" /> Que la IA analice la foto (usa más cuota)</label>
+          <button class="btn-ghost" id="genCaptions" type="button">✨ Generar textos para las 3 redes</button>
+          <p class="note">La IA ya queda configurada en el servidor: no hace falta API key para usarla.</p>
+          <details class="adv">
+            <summary>Opciones avanzadas (prueba local)</summary>
+            <label class="field">API key de Gemini (opcional)
+              <input type="text" id="gemKey" placeholder="AIza… (solo para probar sin backend)" autocomplete="off"
+                spellcheck="false" />
+            </label>
+            <p class="note">Solo si abrís el archivo en tu compu sin el backend. Se guarda en este navegador.</p>
+          </details>
+        </div>
+
+        <div class="group">
+          <button class="btn-primary" id="downloadAll" type="button">Descargar los 3 formatos</button>
+        </div>
+      </aside>
+
+      <!-- ============ STUDIO ============ -->
+      <main class="studio">
+        <div class="studio-head">
+          <h2>Vista previa</h2>
+          <span class="hint">Una foto → Feed, Historia y LinkedIn al mismo tiempo. Arrastrá sobre la imagen para
+            reposicionar.</span>
+          <button class="btn-preview" id="previewBtn" type="button">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+            Ver cómo se publica
+          </button>
+        </div>
+        <div class="frames" id="frames"></div>
+
+        <section class="captions">
+          <h2>Textos para cada red</h2>
+          <p class="hint">Generalos con IA (panel 5) o escribilos a mano. Podés editar cualquiera antes de copiar.</p>
+          <div class="cap-grid" id="capGrid"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <!-- ============ PUBLICATION PREVIEW MODAL ============ -->
+  <div class="modal" id="previewModal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-panel" role="dialog" aria-label="Vista de la publicación">
+      <div class="modal-head">
+        <h3>Así se va a ver publicado</h3>
+        <button class="modal-x" id="previewClose" type="button" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="mocks" id="mocks"></div>
+      <div class="modal-foot">
+        <span class="note">Es una simulación para revisar antes de publicar. Los íconos y métricas son de ejemplo.</span>
+        <button class="btn-primary" id="modalDownload" type="button" style="width:auto;padding:10px 18px">Descargar los 3 PNG</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="logo.js"></script>
+  <script>
+    /* ============================================================
+       EcoApp v1 — single-file post compositor
+       ============================================================ */
+
+    const FORMATS = [
+      { id: 'feed', name: 'Instagram Feed', w: 1080, h: 1350, capLimit: 2200, dot: 'ig' },
+      { id: 'story', name: 'Instagram Story', w: 1080, h: 1920, capLimit: 0, dot: 'ig' },
+      { id: 'linkedin', name: 'LinkedIn', w: 1200, h: 627, capLimit: 3000, dot: 'li' },
+    ];
+
+    /* =====================================================================
+       AI / VOICE CONFIG — PLACEHOLDER. Replace BRAND_VOICE with the real
+       EcoControl "manual de vocería" + "posicionamiento" once available.
+       Change GEMINI_MODEL if your team uses a different/newer model.
+       ===================================================================== */
+    const BRAND_VOICE = `Sos el equipo de comunicación de Ingeniería EcoControl, una empresa argentina de ingeniería que ofrece soluciones termomecánicas para la industria. Escribís en español rioplatense, de forma directa, clara y profesional ("straight up"), técnica pero accesible, sin palabras de marketing vacías. El foco está en la solución concreta de ingeniería, la eficiencia, la confiabilidad y el valor para el cliente industrial. (Ajustar con el manual de vocería/posicionamiento cuando esté disponible.)`;
+    const GEMINI_MODEL = 'gemini-2.0-flash';
+
+    /* Brand colors sampled from the official EcoControl logo */
+    const BRAND_BLUE = '#005BAA';
+    const BRAND_GREEN = '#588528';
+    /* Logo file that sits next to this HTML (auto-loaded on start) */
+    const DEFAULT_LOGO = 'logo-ecocontrol.png';   // transparent background
+
+    /* Vacantes reales de ecocontrol.com.ar/trabaja-con-nosotros.
+       Actualizá esta lista cuando cambien las búsquedas. */
+    const APPLY_URL = 'ecocontrol.com.ar/trabaja-con-nosotros';
+    const VACANCIES = [
+      {
+        title: 'Líder de Proyecto', loc: 'Presencial · Oficina y obra',
+        summary: 'Transformá los diseños de ingeniería en proyectos de HVAC industrial terminados: dirigís la ejecución, los equipos, los plazos y el presupuesto en campo.',
+        reqs: 'Ingeniería Civil, Electromecánica o Industrial. 3 a 5 años en gestión de proyectos industriales.'
+      },
+      {
+        title: 'Supervisor de Obra', loc: 'Presencial · Mendoza',
+        summary: 'Liderás el montaje y la ejecución de soluciones termomecánicas en obra, coordinando equipos y contratistas con foco en la calidad industrial.',
+        reqs: 'Técnico Electromecánico o equivalente. 5 a 10 años supervisando montajes industriales.'
+      },
+      {
+        title: 'Analista de Postventa y Servicios Especiales', loc: 'Presencial · Olavarría',
+        summary: 'Asegurás el correcto funcionamiento de los sistemas termomecánicos, con foco en automatización, programación de PLC y diagnóstico técnico de proyectos industriales.',
+        reqs: 'Técnico Electromecánico o estudiante/graduado de ingeniería afín. Perfil junior con sólidos conocimientos de PLC.'
+      },
+      {
+        title: 'Analista de Ingeniería', loc: 'Presencial · Olavarría',
+        summary: 'Das soporte técnico y de gestión a los Líderes de Proyecto desarrollando documentación e ingeniería HVAC, planos y relevamientos en campo.',
+        reqs: 'Estudiante avanzado o graduado de Ingeniería Electromecánica. Mínimo 2 años en posiciones similares. SolidWorks/AutoCAD avanzado.'
+      },
+    ];
+
+    const ACCENTS = [
+      { name: 'Azul (marca)', val: '#005BAA' },
+      { name: 'Verde (marca)', val: '#588528' },
+      { name: 'Azul oscuro', val: '#00497f' },
+      { name: 'Verde oscuro', val: '#46691f' },
+      { name: 'Cian', val: '#1487a6' },
+      { name: 'Tinta', val: '#1f2a37' },
+    ];
+
+    const state = {
+      img: null,
+      logo: null,
+      zoom: 1,
+      posY: 0.5,
+      drag: null,          // {startY, basePosY}
+      tag: '',
+      headline: '',
+      subtitle: '',
+      accent: ACCENTS[0].val,
+      showLogo: true,      // show the EcoControl logo on the post
+      grade: true,         // professional color grade + vignette on the photo
+      fit: 'cover',        // 'cover' = fills/crops · 'contain' = whole photo on blurred backdrop
+    };
+
+    const $ = sel => document.querySelector(sel);
+    const framesEl = $('#frames');
+    const capGridEl = $('#capGrid');
+    const canvases = {};
+
+    /* ---------- Build studio frames ---------- */
+    FORMATS.forEach(fmt => {
+      const frame = document.createElement('div');
+      frame.className = 'frame';
+      frame.dataset.k = fmt.dot;   // 'ig' (feed/story) or 'li' (linkedin) → drives preview width
+      frame.innerHTML = `
+    <div class="meta"><span class="pdot ${fmt.dot}"></span><span class="name">${fmt.name}</span><span class="dim">${fmt.w}×${fmt.h}</span></div>
+    <div class="canvas-wrap"><canvas id="cv-${fmt.id}" width="${fmt.w}" height="${fmt.h}"></canvas></div>
+    <button class="btn-ghost dl" data-fmt="${fmt.id}" type="button">Descargar PNG</button>`;
+      framesEl.appendChild(frame);
+      canvases[fmt.id] = frame.querySelector('canvas');
+      frame.querySelector('.dl').addEventListener('click', () => download(fmt));
+      enableDrag(canvases[fmt.id]);
+    });
+
+    /* ---------- Build caption cards ---------- */
+    FORMATS.forEach(fmt => {
+      const card = document.createElement('div');
+      card.className = 'cap-card';
+      const limit = fmt.capLimit ? `<span class="count" data-limit="${fmt.capLimit}">0 / ${fmt.capLimit}</span>` : `<span class="count">—</span>`;
+      card.innerHTML = `
+    <div class="cap-top"><span class="cap-name">${fmt.name}</span>
+      <button class="btn-ghost" data-copy="${fmt.id}" type="button" style="padding:4px 9px;font-size:12px">Copiar</button></div>
+    <textarea data-cap="${fmt.id}" placeholder="Texto para ${fmt.name}…"></textarea>
+    <div class="cap-bot">${limit}<span>hashtags + llamada a la acción</span></div>`;
+      capGridEl.appendChild(card);
+      const ta = card.querySelector('textarea');
+      const counter = card.querySelector('.count');
+      ta.addEventListener('input', () => {
+        if (!fmt.capLimit) return;
+        counter.textContent = `${ta.value.length} / ${fmt.capLimit}`;
+        counter.classList.toggle('over', ta.value.length > fmt.capLimit);
+      });
+      card.querySelector('[data-copy]').addEventListener('click', () => {
+        navigator.clipboard.writeText(ta.value).then(() => toast('Texto copiado'));
+      });
+    });
+
+    /* ---------- Accent swatches ---------- */
+    const swEl = $('#swatches');
+    ACCENTS.forEach((a, i) => {
+      const b = document.createElement('button');
+      b.className = 'swatch'; b.style.background = a.val; b.title = a.name;
+      b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
+      b.addEventListener('click', () => {
+        state.accent = a.val;
+        swEl.querySelectorAll('.swatch').forEach(s => s.setAttribute('aria-pressed', 'false'));
+        b.setAttribute('aria-pressed', 'true');
+        renderAll();
+      });
+      swEl.appendChild(b);
+    });
+
+    /* ---------- Inputs ---------- */
+    const bind = (id, key, transform = v => v) => {
+      $('#' + id).addEventListener('input', e => { state[key] = transform(e.target.value); renderAll(); });
+    };
+    bind('tag', 'tag', v => v.toUpperCase());
+    bind('headline', 'headline');
+    bind('subtitle', 'subtitle');
+    $('#zoom').addEventListener('input', e => { state.zoom = e.target.value / 100; renderAll(); });
+    $('#posY').addEventListener('input', e => { state.posY = e.target.value / 100; renderAll(); });
+    $('#showLogo').addEventListener('change', e => { state.showLogo = e.target.checked; renderAll(); });
+    $('#grade').addEventListener('change', e => { state.grade = e.target.checked; renderAll(); });
+
+    /* Header logo */
+    $('#headerLogo').src = (typeof LOGO_DATA !== 'undefined') ? LOGO_DATA : encodeURI(DEFAULT_LOGO);
+
+    /* Image fit segmented control */
+    $('#fitToggle').addEventListener('click', e => {
+      const btn = e.target.closest('button'); if (!btn) return;
+      state.fit = btn.dataset.fit;
+      $('#fitToggle').querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
+      renderAll();
+    });
+
+    /* ---------- Vacancy picker ---------- */
+    const vacSel = $('#vacancy');
+    vacSel.innerHTML = '<option value="">— Elegí una búsqueda —</option>' +
+      VACANCIES.map((v, i) => `<option value="${i}">${v.title}</option>`).join('');
+    vacSel.addEventListener('change', e => {
+      const v = VACANCIES[e.target.value];
+      if (!v) return;
+      // Image text: minimal (less is more)
+      $('#tag').value = 'TRABAJÁ CON NOSOTROS'; state.tag = 'TRABAJÁ CON NOSOTROS';
+      $('#headline').value = v.title; state.headline = v.title;
+      $('#subtitle').value = v.loc; state.subtitle = v.loc;
+      // Briefing for the AI to condense
+      $('#sourceText').value =
+        `Búsqueda laboral de Ingeniería EcoControl.\nPuesto: ${v.title}.\nModalidad/lugar: ${v.loc}.\nSobre el rol: ${v.summary}\nRequisitos: ${v.reqs}\nCómo postularse: en ${APPLY_URL}.`;
+      renderAll();
+      toast('Vacante cargada — generá los textos con IA');
+    });
+
+    /* ---------- File upload (photo) ---------- */
+    const dz = $('#dropzone'), fileInput = $('#fileInput');
+    dz.addEventListener('click', () => fileInput.click());
+    dz.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); } });
+    ['dragover', 'dragenter'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('drag'); }));
+    ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('drag'); }));
+    dz.addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if (f) loadPhoto(f); });
+    fileInput.addEventListener('change', e => { const f = e.target.files[0]; if (f) loadPhoto(f); });
+
+    function loadPhoto(file) {
+      const img = new Image();
+      img.onload = () => { state.img = img; dz.querySelector('strong').textContent = '✓ Foto cargada — cambiala cuando quieras'; renderAll(); };
+      img.src = URL.createObjectURL(file);
+    }
+
+    /* ---------- Logo upload ---------- */
+    $('#logoBtn').addEventListener('click', () => $('#logoInput').click());
+    $('#logoInput').addEventListener('change', e => {
+      const f = e.target.files[0]; if (!f) return;
+      const img = new Image();
+      img.onload = () => { state.logo = img; renderAll(); toast('Logo cargado'); };
+      img.src = URL.createObjectURL(f);
+    });
+
+    /* ---------- Drag to reposition photo ---------- */
+    function enableDrag(cv) {
+      cv.addEventListener('pointerdown', e => {
+        if (!state.img) return;
+        cv.setPointerCapture(e.pointerId);
+        state.drag = { startY: e.clientY, basePosY: state.posY, h: cv.getBoundingClientRect().height };
+      });
+      cv.addEventListener('pointermove', e => {
+        if (!state.drag) return;
+        const dy = (e.clientY - state.drag.startY) / state.drag.h;
+        state.posY = Math.min(1, Math.max(0, state.drag.basePosY - dy));
+        $('#posY').value = Math.round(state.posY * 100);
+        renderAll();
+      });
+      cv.addEventListener('pointerup', () => state.drag = null);
+      cv.addEventListener('pointercancel', () => state.drag = null);
+    }
+
+    /* ============================================================
+       RENDERING
+       ============================================================ */
+    function renderAll() { FORMATS.forEach(f => render(f)); }
+
+    function render(fmt) {
+      const cv = canvases[fmt.id];
+      const ctx = cv.getContext('2d');
+      const { w, h } = fmt;
+      const story = fmt.id === 'story', linkedin = fmt.id === 'linkedin';
+      ctx.clearRect(0, 0, w, h);
+      ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+
+      // ---- Background photo (adapts to every format) or placeholder ----
+      if (state.img) {
+        drawPhoto(ctx, state.img, w, h);
+      } else {
+        const g = ctx.createLinearGradient(0, 0, w, h);
+        g.addColorStop(0, BRAND_BLUE); g.addColorStop(1, '#05223c');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = 'rgba(255,255,255,.6)';
+        ctx.font = `600 ${Math.round(w * 0.030)}px Inter, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillText('Subí una foto del proyecto', w / 2, h / 2);
+        ctx.textAlign = 'left';
+      }
+
+      // ---- Professional color grade + vignette (consistent, polished look) ----
+      if (state.img && state.grade) applyGrade(ctx, w, h);
+
+      // ---- Legibility scrim: brand-navy gradient, stronger toward bottom ----
+      const scrimH = h * (story ? 0.48 : 0.66);
+      const sg = ctx.createLinearGradient(0, h - scrimH, 0, h);
+      sg.addColorStop(0, 'rgba(4,16,33,0)');
+      sg.addColorStop(0.5, 'rgba(4,16,33,.32)');
+      sg.addColorStop(1, 'rgba(4,16,33,.88)');
+      ctx.fillStyle = sg; ctx.fillRect(0, h - scrimH, w, scrimH);
+      if (state.showLogo) {
+        const tg = ctx.createLinearGradient(0, 0, 0, h * 0.22);
+        tg.addColorStop(0, 'rgba(4,16,33,.42)'); tg.addColorStop(1, 'rgba(4,16,33,0)');
+        ctx.fillStyle = tg; ctx.fillRect(0, 0, w, h * 0.22);
+      }
+
+      // Safe zones (story keeps clear of IG UI top/bottom)
+      const pad = Math.round(w * 0.075);
+      const bottomSafe = story ? Math.round(h * 0.13) : Math.round(h * 0.06);
+
+      // Transparent logo top-left, with a soft light halo so it stays
+      // legible on any photo (no hard white box).
+      if (state.showLogo) {
+        const logoH = Math.round(h * (fmt.id === 'story' ? 0.058 : fmt.id === 'linkedin' ? 0.092 : 0.066));
+        if (state.logo) {
+          const ratio = state.logo.width / state.logo.height;
+          const lw = logoH * ratio, lh = logoH;
+          ctx.save();
+          ctx.filter = `blur(${Math.round(lh * 0.5)}px)`;
+          ctx.fillStyle = 'rgba(255,255,255,.42)';
+          roundRect(ctx, pad - lh * 0.28, pad - lh * 0.28, lw + lh * 0.56, lh + lh * 0.56, lh * 0.4);
+          ctx.fill();
+          ctx.restore();
+          ctx.drawImage(state.logo, pad, pad, lw, lh);
+        } else {
+          // Fallback wordmark (green "eco" + blue "control") with a soft halo
+          const fs = Math.round(logoH * 0.95);
+          ctx.font = `800 ${fs}px ${getPostFont()}`;
+          const w1 = ctx.measureText('eco').width, w2 = ctx.measureText('control').width;
+          ctx.save();
+          ctx.filter = `blur(${Math.round(fs * 0.4)}px)`;
+          ctx.fillStyle = 'rgba(255,255,255,.40)';
+          roundRect(ctx, pad - fs * 0.3, pad - fs * 0.2, w1 + w2 + fs * 0.6, fs + fs * 0.4, fs * 0.3);
+          ctx.fill();
+          ctx.restore();
+          ctx.fillStyle = BRAND_GREEN; ctx.fillText('eco', pad, pad + fs);
+          ctx.fillStyle = BRAND_BLUE; ctx.fillText('control', pad + w1, pad + fs);
+        }
+      }
+
+      // --- Text block (measured, top-down → no overlap between tag/title) ---
+      drawTextBlock(ctx, w, h, pad, bottomSafe, linkedin);
+    }
+
+    /* Draws tag → headline → subtitle as one measured block anchored to the
+       bottom safe line. textBaseline='top' keeps the math exact (no overlap). */
+    function drawTextBlock(ctx, w, h, pad, bottomSafe, linkedin) {
+      const maxW = w - pad * 2;
+      const headline = state.headline || (state.img ? '' : 'Tu título acá');
+
+      const fsTag = Math.round(w * 0.024);
+      const fsHead = Math.round(w * (linkedin ? 0.050 : 0.060));
+      const fsSub = Math.round(w * 0.030);
+
+      ctx.font = `800 ${fsHead}px ${getPostFont()}`;
+      const headLines = headline ? wrap(ctx, headline, maxW) : [];
+      ctx.font = `500 ${fsSub}px Inter, sans-serif`;
+      const subLines = state.subtitle ? wrap(ctx, state.subtitle, maxW) : [];
+
+      const hasTop = state.tag || headLines.length;
+      const barH = Math.round(w * 0.009);
+      const gapBar = Math.round(w * 0.020);
+      const tagH = state.tag ? Math.round(fsTag * 1.25) : 0;
+      const gapTag = state.tag ? Math.round(w * 0.022) : 0;
+      const headH = headLines.length * fsHead * 1.16;
+      const gapSub = subLines.length ? Math.round(w * 0.022) : 0;
+      const subH = subLines.length * fsSub * 1.32;
+      const blockH = (hasTop ? barH + gapBar : 0) + tagH + gapTag + headH + gapSub + subH;
+
+      let y = h - bottomSafe - blockH;
+      ctx.textBaseline = 'top';
+
+      // Accent keyline (blue → green) — signature brand element, like B2B industrial brands
+      if (hasTop) {
+        const bw = Math.round(w * 0.12);
+        const bg = ctx.createLinearGradient(pad, 0, pad + bw, 0);
+        bg.addColorStop(0, BRAND_BLUE); bg.addColorStop(1, BRAND_GREEN);
+        ctx.fillStyle = bg;
+        roundRect(ctx, pad, y, bw, barH, barH / 2); ctx.fill();
+        y += barH + gapBar;
+      }
+
+      // Category label (uppercase, tracked) — clean, no pill
+      if (state.tag) {
+        ctx.font = `700 ${fsTag}px Inter, sans-serif`;
+        if ('letterSpacing' in ctx) ctx.letterSpacing = `${Math.round(fsTag * 0.12)}px`;
+        ctx.fillStyle = 'rgba(255,255,255,.9)';
+        ctx.fillText(state.tag, pad, y);
+        if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+        y += tagH + gapTag;
+      }
+
+      // Headline (soft shadow over the scrim)
+      if (headLines.length) {
+        ctx.save();
+        ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = w * 0.02; ctx.shadowOffsetY = w * 0.004;
+        ctx.font = `800 ${fsHead}px ${getPostFont()}`;
+        ctx.fillStyle = '#fff';
+        for (const line of headLines) { ctx.fillText(line, pad, y); y += fsHead * 1.16; }
+        ctx.restore();
+      }
+
+      // Subtitle
+      if (subLines.length) {
+        y += gapSub;
+        ctx.save();
+        ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = w * 0.012;
+        ctx.font = `500 ${fsSub}px Inter, sans-serif`;
+        ctx.fillStyle = 'rgba(255,255,255,.9)';
+        for (const line of subLines) { ctx.fillText(line, pad, y); y += fsSub * 1.32; }
+        ctx.restore();
+      }
+      ctx.textBaseline = 'alphabetic';
+    }
+
+    /* Subtle professional grade: cool blue tone (soft-light) + vignette, so
+       any photo looks more polished and the set stays visually consistent. */
+    function applyGrade(ctx, w, h) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'soft-light';
+      const gg = ctx.createLinearGradient(0, 0, 0, h);
+      gg.addColorStop(0, 'rgba(0,80,160,.30)');
+      gg.addColorStop(1, 'rgba(0,20,45,.45)');
+      ctx.fillStyle = gg; ctx.fillRect(0, 0, w, h);
+      ctx.restore();
+      const vg = ctx.createRadialGradient(w / 2, h * 0.42, Math.min(w, h) * 0.25, w / 2, h * 0.5, Math.max(w, h) * 0.72);
+      vg.addColorStop(0, 'rgba(0,0,0,0)');
+      vg.addColorStop(1, 'rgba(2,10,22,.42)');
+      ctx.fillStyle = vg; ctx.fillRect(0, 0, w, h);
+    }
+
+    /* Draws the photo adapted to the frame:
+       - 'cover'   fills & crops (drag/zoom to reframe)
+       - 'contain' shows the whole photo on a blurred backdrop of itself,
+         so nothing is cut (great for Story's tall 9:16). */
+    function drawPhoto(ctx, img, w, h) {
+      if (state.fit === 'contain') {
+        ctx.save();
+        ctx.filter = 'blur(34px) brightness(.62) saturate(1.05)';
+        drawCover(ctx, img, 0, 0, w, h, 1.18, state.posY);   // overscan avoids blurred edges
+        ctx.restore();
+        ctx.fillStyle = 'rgba(0,40,80,.16)';              // subtle brand tint
+        ctx.fillRect(0, 0, w, h);
+        const s = Math.min(w / img.width, h / img.height);     // whole image fits
+        const dw = img.width * s, dh = img.height * s;
+        const dx = (w - dw) / 2, dy = (h - dh) * state.posY;
+        ctx.save();
+        ctx.shadowColor = 'rgba(0,0,0,.4)'; ctx.shadowBlur = w * 0.03; ctx.shadowOffsetY = w * 0.006;
+        ctx.drawImage(img, dx, dy, dw, dh);
+        ctx.restore();
+      } else {
+        drawCover(ctx, img, 0, 0, w, h, state.zoom, state.posY);
+      }
+    }
+
+    /* ---------- Canvas helpers ---------- */
+    function drawCover(ctx, img, x, y, w, h, zoom, posY) {
+      const scale = Math.max(w / img.width, h / img.height) * zoom;
+      const dw = img.width * scale, dh = img.height * scale;
+      const dx = x + (w - dw) / 2;
+      const dy = y + (h - dh) * posY;
+      ctx.drawImage(img, dx, dy, dw, dh);
+    }
+    function wrap(ctx, text, maxW) {
+      const words = text.split(/\s+/); const lines = []; let line = '';
+      for (const word of words) {
+        const test = line ? line + ' ' + word : word;
+        if (ctx.measureText(test).width > maxW && line) { lines.push(line); line = word; }
+        else line = test;
+      }
+      if (line) lines.push(line);
+      return lines;
+    }
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+    function getPostFont() { return getComputedStyle(document.documentElement).getPropertyValue('--post-font').trim() || 'Archivo, sans-serif'; }
+
+    // Convert the chosen accent (oklch) to a paintable color via a probe element.
+    let _probe;
+    function accentHex() {
+      if (!_probe) { _probe = document.createElement('span'); _probe.style.display = 'none'; document.body.appendChild(_probe); }
+      _probe.style.color = state.accent;
+      return getComputedStyle(_probe).color;
+    }
+
+    /* ---------- Download ---------- */
+    function download(fmt) {
+      const cv = canvases[fmt.id];
+      cv.toBlob(blob => {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        const slug = (state.headline || 'ecocontrol').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'ecocontrol';
+        a.download = `ecoapp-${fmt.id}-${slug}.png`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+      }, 'image/png');
+    }
+    $('#downloadAll').addEventListener('click', () => {
+      if (!state.img) { toast('Subí una foto primero'); return; }
+      FORMATS.forEach((f, i) => setTimeout(() => download(f), i * 350));
+      toast('Descargando los 3 formatos…');
+    });
+
+    /* ---------- Toast ---------- */
+    let toastT;
+    function toast(msg) {
+      const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+      clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    /* ============================================================
+       PUBLICATION PREVIEW — realistic mockups before downloading
+       ============================================================ */
+    const HANDLE_IG = 'ecocontrol_';
+    const NAME_LI = 'Ecocontrol';
+    const ICONS = {
+      heart: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.6l-1-1a5.5 5.5 0 00-7.8 7.8l8.8 8.6 8.8-8.6a5.5 5.5 0 000-7.8z"/></svg>',
+      comment: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 11.5a8.5 8.5 0 01-12.7 7.4L3 21l2.1-5.3A8.5 8.5 0 1121 11.5z"/></svg>',
+      share: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>',
+      bookmark: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>'
+    };
+    function esc(s) { return (s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+    function capOf(id) { const ta = document.querySelector(`textarea[data-cap="${id}"]`); return ta ? ta.value.trim() : ''; }
+
+    function buildMocks() {
+      const logo = (typeof LOGO_DATA !== 'undefined') ? LOGO_DATA : '';
+      const ava = `<div class="ava"><img src="${logo}" alt=""></div>`;
+      const ph = 'Tu texto del posteo aparece acá. Generalo con IA (panel 5) o escribilo a mano.';
+      const feedCap = esc(capOf('feed') || ph);
+      const liCap = esc(capOf('linkedin') || ph);
+
+      const ig = `
+        <div class="mock mock-ig">
+          <div class="ig-top">${ava}<span class="u">${HANDLE_IG}</span><span class="more">···</span></div>
+          <img class="ig-img" src="${canvases.feed.toDataURL('image/png')}" alt="">
+          <div class="ig-acts">${ICONS.heart}${ICONS.comment}${ICONS.share}<span class="bm">${ICONS.bookmark}</span></div>
+          <div class="ig-likes">128 Me gusta</div>
+          <div class="ig-cap2"><b>${HANDLE_IG}</b> ${feedCap}</div>
+        </div>`;
+
+      const story = `
+        <div class="mock mock-story">
+          <img class="story-img" src="${canvases.story.toDataURL('image/png')}" alt="">
+          <div class="story-ui">
+            <div class="story-bar"><i></i></div>
+            <div class="story-top"><div class="ava"><img src="${logo}" alt=""></div><span>${HANDLE_IG}</span><span class="t">· 3 h</span></div>
+          </div>
+        </div>`;
+
+      const li = `
+        <div class="mock mock-li">
+          <div class="li-top"><div class="ava"><img src="${logo}" alt=""></div><div><div class="n">${NAME_LI}</div><div class="s">2.250 seguidores · 3 h</div></div></div>
+          <div class="li-cap">${liCap}</div>
+          <img class="li-img" src="${canvases.linkedin.toDataURL('image/png')}" alt="">
+          <div class="li-acts"><span>👍 Recomendar</span><span>💬 Comentar</span><span>🔁 Compartir</span><span>➤ Enviar</span></div>
+        </div>`;
+
+      $('#mocks').innerHTML = ig + story + li;
+    }
+
+    const previewModal = $('#previewModal');
+    function openPreview() {
+      if (!state.img) { toast('Subí una foto primero'); return; }
+      try { buildMocks(); }
+      catch (e) { console.error(e); toast('No se pudo generar la vista'); return; }
+      previewModal.hidden = false;
+    }
+    function closePreview() { previewModal.hidden = true; }
+    $('#previewBtn').addEventListener('click', openPreview);
+    $('#previewClose').addEventListener('click', closePreview);
+    previewModal.querySelector('[data-close]').addEventListener('click', closePreview);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !previewModal.hidden) closePreview(); });
+    $('#modalDownload').addEventListener('click', () => {
+      FORMATS.forEach((f, i) => setTimeout(() => download(f), i * 350));
+      toast('Descargando los 3 formatos…');
+    });
+
+    /* ============================================================
+       AI CAPTIONS (Gemini)
+       ============================================================ */
+    const gemKey = $('#gemKey');
+    gemKey.value = localStorage.getItem('eco_gem_key') || '';
+    gemKey.addEventListener('change', () => localStorage.setItem('eco_gem_key', gemKey.value.trim()));
+
+    function setCaption(id, text) {
+      const ta = document.querySelector(`textarea[data-cap="${id}"]`);
+      if (!ta) return;
+      ta.value = (text || '').trim();
+      ta.dispatchEvent(new Event('input'));   // refresh char counter
+    }
+
+    function buildPrompt() {
+      const source = ($('#sourceText').value || '').trim();
+      return `${BRAND_VOICE}
+
+Tu tarea: a partir del contenido fuente, generar un mismo posteo para tres redes. Resumí y condensá: menos es más. No repitas el boilerplate de la empresa salvo que aporte. No inventes datos que no estén en la fuente.
+
+${source ? `CONTENIDO FUENTE:\n${source}` : `Datos:\n- Categoría: ${state.tag || '(sin especificar)'}\n- Título: ${state.headline || '(sin especificar)'}\n- Bajada: ${state.subtitle || '(sin especificar)'}`}
+
+Devolvé EXCLUSIVAMENTE un JSON válido con esta forma:
+{
+  "tag": "etiqueta corta para la imagen, 1-3 palabras en MAYÚSCULAS (ej: TRABAJÁ CON NOSOTROS)",
+  "headline": "título breve y claro para la imagen, máximo 7 palabras",
+  "subtitle": "una línea corta para la imagen (ej: modalidad y lugar)",
+  "feed": "caption para Instagram Feed: 2-4 oraciones + llamada a la acción + 5-8 hashtags",
+  "story": "texto muy corto para Instagram Story: 1 oración + 1-2 hashtags",
+  "linkedin": "versión profesional para LinkedIn: 3-5 oraciones, tono institucional, máximo 3 hashtags"
+}
+No agregues texto fuera del JSON.`;
+    }
+
+    function imageToBase64(img) {
+      return new Promise(resolve => {
+        try {
+          const c = document.createElement('canvas');
+          const max = 1024, scale = Math.min(1, max / Math.max(img.width, img.height));
+          c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          resolve(c.toDataURL('image/jpeg', 0.85).split(',')[1]);
+        } catch (e) { resolve(null); }
+      });
+    }
+
+    // Deployed mode calls our backend (shared key hidden server-side).
+    // If a personal key is typed (local testing) we call Gemini directly.
+    const AI_ENDPOINT = '/api/generate';
+    $('#genCaptions').addEventListener('click', generateCaptions);
+    async function generateCaptions() {
+      const hasInput = state.headline || state.tag || state.img || ($('#sourceText').value || '').trim();
+      if (!hasInput) { toast('Cargá una foto, un título o contenido fuente'); return; }
+
+      const btn = $('#genCaptions');
+      btn.disabled = true; const orig = btn.textContent; btn.textContent = 'Generando…';
+      try {
+        const parts = [{ text: buildPrompt() }];
+        if (state.img && $('#aiSeeImage').checked) {   // off by default → menos cuota
+          const b64 = await imageToBase64(state.img);
+          if (b64) parts.push({ inline_data: { mime_type: 'image/jpeg', data: b64 } });
+        }
+        const key = gemKey.value.trim();
+        let res;
+        if (key) {
+          res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(key)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ parts }], generationConfig: { temperature: 0.85, responseMimeType: 'application/json' } })
+          });
+        } else {
+          res = await fetch(AI_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ parts })
+          });
+        }
+        if (!res.ok) {
+          const t = await res.text();
+          if (res.status === 404) throw new Error('IA no configurada: falta publicar el backend o pegar una key de prueba.');
+          throw new Error(`${res.status} · ${t.slice(0, 140)}`);
+        }
+        const data = await res.json();
+        const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+        const out = JSON.parse(raw);
+        // Brief image text suggested by the AI → fill inputs + state
+        if (out.tag) { $('#tag').value = out.tag; state.tag = out.tag; }
+        if (out.headline) { $('#headline').value = out.headline; state.headline = out.headline; }
+        if (out.subtitle) { $('#subtitle').value = out.subtitle; state.subtitle = out.subtitle; }
+        renderAll();
+        // Captions per network
+        setCaption('feed', out.feed);
+        setCaption('story', out.story);
+        setCaption('linkedin', out.linkedin);
+        toast('Textos generados ✓');
+      } catch (err) {
+        console.error(err);
+        toast('Error: ' + err.message);
+      } finally {
+        btn.disabled = false; btn.textContent = orig;
+      }
+    }
+
+    /* ---------- Auto-load the EcoControl logo (embedded data URI → no
+       canvas tainting on file://, so downloads keep working) ---------- */
+    (function loadDefaultLogo() {
+      const img = new Image();
+      img.onload = () => { state.logo = img; renderAll(); };
+      img.onerror = () => { };   // falls back to the wordmark
+      img.src = (typeof LOGO_DATA !== 'undefined') ? LOGO_DATA : encodeURI(DEFAULT_LOGO);
+    })();
+
+    /* ---------- First paint ---------- */
+    renderAll();
+  </script>
+</body>
+
+</html>
